@@ -39,8 +39,12 @@ Turn an image straight into a printable pattern (PNG + US Letter PDF):
 ./beadsprite sprite.jpg                      # writes sprite-pattern.png / .pdf next to it
 ./beadsprite sprite.jpg -p hama -o out/      # other palette, other folder
 ./beadsprite sprite.jpg --cell 6.4 --offset 2,5   # override detection
+./beadsprite sprite.jpg --sources             # show which image colours became which bead
+./beadsprite sprite.jpg --swap orange=butterscotch --swap '#b83c00=rust'   # override colours
 ./beadsprite --help
 ```
+
+`--swap <from>=<to>` takes a bead (name, id or code) to move every bead of that colour, or a source colour like `#b83c00` to move only those pixels, which is how you split two image colours that landed on the same bead.
 
 The PDF has an overview page, a labelled chart (split per 29×29 pegboard when large) and a legend with bead counts.
 
