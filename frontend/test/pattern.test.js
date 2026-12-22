@@ -29,6 +29,29 @@ describe('buildPattern', () => {
     for (const item of p.legend) expect(item.label).toMatch(/^[A-L]\d+$/);
   });
 
+  it('swaps a whole bead colour, or just one source colour', () => {
+    const art = renderSprite(makeSprite(20, 20, 3), 6);
+    const base = buildPattern(art, { beads });
+    const [first, second] = base.legend;
+    const target = beads.find(b => !base.legend.some(l => l.beadId === b.id));
+
+    // By bead name: every bead of that colour moves, the total stays put
+    const byBead = buildPattern(art, { beads, swaps: [{ from: first.beadName, to: target.name }] });
+    expect(byBead.legend.find(l => l.beadId === first.beadId)).toBeUndefined();
+    expect(byBead.legend.find(l => l.beadId === target.id).count).toBe(first.count);
+    expect(byBead.unusedSwaps).toEqual([]);
+
+    // By source hex: only that image colour moves
+    const [srcHex] = Object.entries(base.colorMapping).find(([, id]) => id === second.beadId);
+    const bySource = buildPattern(art, { beads, swaps: [{ from: srcHex, to: target.id }] });
+    expect(bySource.colorMapping[srcHex]).toBe(target.id);
+    expect(bySource.legend.find(l => l.beadId === first.beadId).count).toBe(first.count);
+
+    // Misses are reported, typos are errors
+    expect(buildPattern(art, { beads, swaps: [{ from: '#123456', to: target.id }] }).unusedSwaps).toEqual(['#123456']);
+    expect(() => buildPattern(art, { beads, swaps: [{ from: first.beadId, to: 'not a bead' }] })).toThrow(/Unknown bead/);
+  });
+
   it('honours a manual grid', () => {
     const p = buildPattern(renderSprite(makeSprite(20, 10, 3), 4), { beads, grid: { cellWidth: 4 } });
     expect(p.cells.width).toBe(20);
